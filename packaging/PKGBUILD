@@ -27,6 +27,9 @@ package() {
   install -Dm644 fresh-five.service "$pkgdir/usr/lib/systemd/user/fresh-five.service"
   sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/fresh-five --background|' "$pkgdir/usr/lib/systemd/user/fresh-five.service"
   install -Dm644 io.github.waylonthomas_creator.FreshFive.desktop -t "$pkgdir/usr/share/applications"
-  install -Dm644 io.github.waylonthomas_creator.FreshFive.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+  local size
+  for size in icons/*; do
+    install -Dm644 "$size/io.github.waylonthomas_creator.FreshFive.png" -t "$pkgdir/usr/share/icons/hicolor/${size#icons/}/apps"
+  done
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
 }

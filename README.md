@@ -1,3 +1,5 @@
+<img src="icons/128x128/io.github.waylonthomas_creator.FreshFive.png" width="96" alt="">
+
 # Fresh Five
 
 **Get more use out of your AI plan, and wait less for your next 5-hour reset.**

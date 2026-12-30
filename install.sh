@@ -13,7 +13,7 @@ if [ "${1:-}" = --uninstall ]; then
     rm -f "$config/systemd/user/fresh-five.service"
     systemctl --user daemon-reload
     rm -rf "$app"
-    rm -f "$bin" "$data/applications/$id.desktop" "$data/icons/hicolor/scalable/apps/$id.svg"
+    rm -f "$bin" "$data/applications/$id.desktop" "$data/icons/hicolor/"*"/apps/$id."*
     echo "Fresh Five is removed. Settings and history are still in $config/fresh-five and ${XDG_STATE_HOME:-$HOME/.local/state}/fresh-five."
     exit 0
 fi
@@ -30,11 +30,14 @@ EOF
 exit 1; }
 
 first=no; [ -d "$app" ] || first=yes
-install -d "$app/freshfive" "$HOME/.local/bin" "$config/systemd/user" "$data/applications" "$data/icons/hicolor/scalable/apps"
+install -d "$app/freshfive" "$HOME/.local/bin" "$config/systemd/user" "$data/applications"
 install -m 644 freshfive/*.py "$app/freshfive/"
 install -m 755 fresh-five "$app/fresh-five"
 ln -sfn "$app/fresh-five" "$bin"
-install -m 644 "$id.svg" "$data/icons/hicolor/scalable/apps/$id.svg"
+rm -f "$data/icons/hicolor/scalable/apps/$id.svg"  # an earlier icon
+for size in icons/*; do
+    install -Dm644 "$size/$id.png" "$data/icons/hicolor/${size#icons/}/apps/$id.png"
+done
 sed "s|^Exec=.*|Exec=\"$bin\"|" "$id.desktop" > "$data/applications/$id.desktop"
 install -m 644 fresh-five.service "$config/systemd/user/"
 systemctl --user daemon-reload
