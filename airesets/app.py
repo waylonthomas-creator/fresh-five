@@ -10,8 +10,7 @@ import time
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-gi.require_version('PangoCairo', '1.0')
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango, PangoCairo
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango
 
 from . import VERSION, logic
 from .engine import Engine
@@ -23,7 +22,6 @@ APP_ID = 'local.ai_resets'
 WEBSITE = 'https://github.com/waylonthomas-creator/ai-resets'
 NOT_LOGGED_IN = 'is not logged in'
 SERVICE = 'ai-resets.service'  # starts the app at login, and again if it crashes or freezes
-HORIZON = 12 * 3600
 AMBER, RED = '#e5a50a', '#e0443e'
 
 CSS = '''
@@ -193,9 +191,11 @@ class Card(Gtk.Box):
         self.meter = Meter(tool.colour)
         self.body.append(self.meter)
         line = box(spacing=12)
-        self.left, self.week = label('small', hexpand=True), label('small soft')
-        line.append(self.left)
+        self.left = label('small', hexpand=True)
+        self.body.append(self.left)
+        self.week, self.week_reset = label('small soft', hexpand=True), label('small soft')
         line.append(self.week)
+        line.append(self.week_reset)
         self.body.append(line)
         line = box(spacing=12)
         self.auto = label('small soft', hexpand=True, ellipsize=Pango.EllipsizeMode.END)
@@ -273,20 +273,18 @@ class Card(Gtk.Box):
         low = left is not None and left <= logic.LOW
         self.left.set_css_classes(['small'] + (['bad'] if weekly_out or left is not None and left <= 5 else ['warn'] if low or out else []))
         self.week.set_text('' if week is None else f'Week {week}% left')
+        self.week_reset.set_text(logic.week_resets(state, settings, now))
         self.week.set_css_classes(['small', 'bad' if week is not None and week <= 5 else
                                    'warn' if week is not None and week <= logic.LOW else 'soft'])
         self.auto.set_text(logic.auto_text(tool.key, state, settings, now, others))
         if self.more.get_active():
             self.facts.set_text('\n'.join(self.details_text(state, others, settings, now)))
-        spoken = f'{tool.name}. {big} {secs}. {when}. {text}'
+        spoken = f'{tool.name}. {big} {secs}. {when}. {text}. {self.week.get_text()}, {self.week_reset.get_text()}'
         self.update_property([Gtk.AccessibleProperty.LABEL], [spoken])
 
     def details_text(self, state, others, settings, now):
         lines = []
-        week, other = state.get('week'), state.get('other')
-        if week and week['reset']:
-            day = dt.datetime.fromtimestamp(week['reset']).strftime('%A')
-            lines.append(f"Weekly limit resets {day} at {logic.clock(week['reset'], settings)}")
+        other = state.get('other')
         if other:
             until = f", resets {logic.clock(other['reset'], settings, now)}" if other['reset'] else ''
             lines.append(f"{other['name']}: {other['left']}% left{until}")
@@ -313,95 +311,6 @@ def past(stamp, settings, now):
     t, today = dt.datetime.fromtimestamp(stamp), dt.datetime.fromtimestamp(now).date()
     text = logic.clock(stamp, settings)
     return f'at {text}' if t.date() == today else f"{t.strftime('%A')} at {text}"
-
-
-class Timeline(Gtk.DrawingArea):
-    """One lane per tool: the current window, then the ones expected after it."""
-    LANE, TOP, LEFT = 34, 24, 88
-
-    def __init__(self, engine):
-        super().__init__(hexpand=True, has_tooltip=True)
-        self.engine, self.lanes = engine, []
-        self.set_draw_func(self.draw)
-        self.connect('query-tooltip', self.tooltip)
-
-    def show(self, tools, now):
-        self.now = now
-        e = self.engine
-        self.lanes = [(t, logic.forecast(t.key, e.states[t.key], e.settings, now, HORIZON, e.others(t))) for t in tools]
-        self.set_content_height(self.TOP + self.LANE * len(tools))
-        self.queue_draw()
-
-    def text(self, cr, words, x, y, right=None, alpha=1.0):
-        layout = self.create_pango_layout(words)
-        font = self.get_pango_context().get_font_description().copy()
-        font.set_absolute_size(12.5 * Pango.SCALE)
-        layout.set_font_description(font)
-        if right is not None and x + layout.get_pixel_size()[0] > right:
-            return
-        c = self.get_color()
-        cr.set_source_rgba(c.red, c.green, c.blue, alpha)
-        cr.move_to(x, y)
-        PangoCairo.show_layout(cr, layout)
-
-    def x(self, stamp, width):
-        return self.LEFT + (stamp - self.now) / HORIZON * (width - self.LEFT)
-
-    def draw(self, _area, cr, width, height):
-        if not self.lanes:
-            return
-        now, settings, c = self.now, self.engine.settings, self.get_color()
-        if settings['quiet']:  # shade quiet hours, minute by minute edges
-            stamp = now
-            while stamp < now + HORIZON:
-                end = logic.quiet_until(settings, stamp)
-                if end:
-                    a, b = self.x(stamp, width), min(width, self.x(end, width))
-                    cr.set_source_rgba(c.red, c.green, c.blue, .07)
-                    cr.rectangle(a, self.TOP - 2, b - a, height - self.TOP + 2)
-                    cr.fill()
-                    stamp = end
-                stamp += 60
-        self.text(cr, 'Now', self.LEFT, 0, alpha=.72)
-        tick = dt.datetime.fromtimestamp(now).replace(minute=0, second=0, microsecond=0)
-        for _ in range(int(HORIZON / 3600) + 1):
-            tick += dt.timedelta(hours=1)
-            x = self.x(tick.timestamp(), width)
-            if tick.hour % 3 or not self.LEFT + 36 < x < width:
-                continue
-            cr.set_source_rgba(c.red, c.green, c.blue, .3)
-            cr.rectangle(round(x), 3, 1, self.TOP - 5)
-            cr.fill()
-            self.text(cr, tick.strftime('%H:%M' if settings['clock24'] else '%-I %p'), x + 4, 0, right=width, alpha=.72)
-        for i, (tool, spans) in enumerate(self.lanes):
-            y = self.TOP + i * self.LANE + 3
-            self.text(cr, tool.name, 0, y + 5)
-            state = self.engine.states[tool.key]
-            if not spans:
-                self.text(cr, 'No window running' if state.get('five') else 'Not known yet', self.LEFT, y + 5, alpha=.72)
-            for start, end in spans:
-                current = start == now and logic.running(state, now)
-                a, b = self.x(start, width), min(self.x(end, width), width)
-                cr.set_source_rgba(*rgb(tool.colour), .75 if current else .25)
-                rounded(cr, a, y, max(3, b - a - 3), self.LANE - 7, 5)
-                cr.fill()
-                if not current:
-                    self.text(cr, logic.clock(start, settings), a + 7, y + 5, right=b - 6)
-
-    def tooltip(self, _w, x, y, _keyboard, tip):
-        lane = int((y - self.TOP) // self.LANE)
-        if not 0 <= lane < len(self.lanes) or x < self.LEFT:
-            return False
-        tool, spans = self.lanes[lane]
-        stamp = self.now + (x - self.LEFT) / max(1, self.get_width() - self.LEFT) * HORIZON
-        for start, end in spans:
-            if start <= stamp < end:
-                s = self.engine.settings
-                current = start == self.now and logic.running(self.engine.states[tool.key], self.now)
-                tip.set_text(f'{tool.name}: ' + (f'current window, resets {logic.clock(end, s)}' if current else
-                             f'expected window, {logic.clock(start, s)} to {logic.clock(end, s)}'))
-                return True
-        return False
 
 
 class Preferences(Adw.PreferencesDialog):
@@ -609,8 +518,8 @@ def about(window):
                              debug_info='\n'.join(facts), debug_info_filename='ai-resets.txt', license_type=Gtk.License.MIT_X11,
                              website=WEBSITE, issue_url=WEBSITE + '/issues')
     dialog.set_release_notes_version(VERSION)
-    dialog.set_release_notes('<ul><li>Shows only the tools you have, and lets you hide any of them</li>'
-                             '<li>Choose which model gets the Ok</li><li>Welcome screen for new users, with Auto-OK off until you turn it on</li>'
+    dialog.set_release_notes('<ul><li>Weekly reset day and time on every card</li><li>Shows only the tools you have, and lets you hide any of them</li>'
+                             '<li>Choose which model gets the Ok</li><li>Welcome screen for new users</li>'
                              '<li>Fixed Antigravity sometimes missing its Ok</li></ul>')
     return dialog
 
@@ -639,11 +548,6 @@ class Window(Adw.ApplicationWindow):
         self.list = box(True, 12)
         self.cards, self.tools = {}, []
         self.body.append(self.list)
-        self.next = box(True, 8, margin_top=6, margin_start=2)
-        self.next.append(label('name', 'Next 12 hours'))
-        self.timeline = Timeline(self.engine)
-        self.next.append(self.timeline)
-        self.body.append(self.next)
         self.empty = Adw.StatusPage(title='No tools to show', visible=False, vexpand=True, icon_name='system-search-symbolic')
         self.empty.add_css_class('compact')
         self.body.append(self.empty)
@@ -712,7 +616,6 @@ class Window(Adw.ApplicationWindow):
             self.build()
         full = not self.engine.settings['compact'] and bool(self.tools)
         self.advice.set_visible(full)
-        self.next.set_visible(full)
         self.reload.set_sensitive(not self.engine.busy)
         if not self.tools:
             return
@@ -729,8 +632,6 @@ class Window(Adw.ApplicationWindow):
         heading, reason = logic.advice(self.tools, self.engine.states, self.engine.settings, now)
         self.heading.set_text(heading)
         self.reason.set_text(reason)
-        if int(now) % 15 == 0 or [t for t, _ in self.timeline.lanes] != tools or self.engine.busy:
-            self.timeline.show(tools, now)
 
 
 class App(Adw.Application):

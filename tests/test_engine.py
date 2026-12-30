@@ -155,7 +155,6 @@ class EngineTest(unittest.TestCase):
     def test_earlier_users_skip_the_welcome_screen(self):
         E.SETTINGS.unlink(missing_ok=True)
         self.assertFalse(E.load_settings()['welcomed'])
-        self.assertFalse(any(E.load_settings()['auto'].values()))  # Auto-OK is opt-in
         E.save(E.SETTINGS, {'auto': {'claude': True}, 'explained': True})
         self.assertTrue(E.load_settings()['welcomed'])
 

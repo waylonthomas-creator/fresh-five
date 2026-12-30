@@ -5,7 +5,7 @@ from . import logic
 
 POINTS = (
     (('alarm-symbolic', 'preferences-system-time-symbolic'), 'See every reset', 'Your 5-hour and weekly limits in one place, with the best tool to use now.'),
-    (('media-playback-start-symbolic',), 'Start windows on time', 'If you want, a tiny “Ok” starts the next 5 hours right after a reset.'),
+    (('media-playback-start-symbolic',), 'Start windows on time', 'When a limit resets, a tiny “Ok” starts the next 5 hours right away.'),
     (('notifications-symbolic', 'preferences-desktop-notification-symbolic', 'notification-symbolic', 'mail-unread-symbolic'), 'Know before you run out', 'A notification when a limit runs low, and when it is back.'),
 )
 
@@ -61,7 +61,7 @@ class Welcome(Adw.Bin):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=4, margin_bottom=12,
                           margin_start=20, margin_end=20)
         content.append(text('Your tools', 'title-1'))
-        self.choose = text('Turn on Auto-OK for the ones that should get an automatic Ok after each reset.', 'soft',
+        self.choose = text('Choose which ones get an automatic Ok after each reset.', 'soft',
                            justify=Gtk.Justification.CENTER, margin_bottom=10)
         content.append(self.choose)
         self.list = Gtk.ListBox(css_classes=['boxed-list'], selection_mode=Gtk.SelectionMode.NONE)
@@ -70,7 +70,7 @@ class Welcome(Adw.Bin):
         content.append(self.missing)
         self.note = text('Each Ok is a real message from your own account and uses a tiny part of your limit. Companies have '
                          'rules about automatic messages, and some are unclear about this use, so check them first. '
-                         'You can leave these off and still see every reset.', 'soft', 'small', justify=Gtk.Justification.CENTER)
+                         'Nothing is sent until you press Get started, and you can turn any of these off.', 'soft', 'small', justify=Gtk.Justification.CENTER)
         content.append(self.note)
         self.login = Adw.SwitchRow(title='Start at login', subtitle='Runs quietly in the tray', active=True)
         general = Gtk.ListBox(css_classes=['boxed-list'], selection_mode=Gtk.SelectionMode.NONE, margin_top=8)

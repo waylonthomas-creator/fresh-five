@@ -6,10 +6,10 @@ See when your 5-hour and weekly limits for Claude Code, Antigravity and Codex re
 
 ## What it does
 
-- **Every reset in one place**, with a countdown, how much is left, and a 12-hour timeline.
+- **Every reset in one place**, with a countdown, how much is left, and the day and time your weekly limit resets.
 - **Tells you what to use now**, and warns you when you are using a limit up too fast.
 - **Notifications** when a limit runs low and when it is back.
-- **Auto-OK, if you turn it on:** after a reset, one tiny message starts the next 5-hour window. See below.
+- **Auto-OK:** after a reset, one tiny message starts the next 5-hour window. Read [About Auto-OK](#about-auto-ok) first.
 - **Tray icon and compact view.** Closing the window keeps it running in the tray.
 - **Only shows the tools you have.** Any one of the three is enough.
 
@@ -37,9 +37,9 @@ It has been tested on CachyOS with KDE Plasma. GNOME needs an extension such as 
 
 In a terminal, `ai-resets --text` prints a summary and `ai-resets --json` gives readings for scripts.
 
-## Before you turn on Auto-OK
+## About Auto-OK
 
-Auto-OK is off until you turn it on for a tool. It runs the official, unmodified command-line tool with your own login, as if you had typed the message yourself. AI Resets never reads, stores or sends your login details. It does not add to your limits; it only changes when a window starts.
+Auto-OK is on by default. Nothing is sent until you finish the welcome screen, where you can turn it off for any tool, and you can change it later in Settings. It runs the official, unmodified command-line tool with your own login, as if you had typed the message yourself. AI Resets never reads, stores or sends your login details. It does not add to your limits; it only changes when a window starts.
 
 You are responsible for following each company's rules, which can change. When checked on 30 December 2026:
 
@@ -47,7 +47,7 @@ You are responsible for following each company's rules, which can change. When c
 - **Codex:** the [documentation](https://learn.chatgpt.com/docs/non-interactive-mode) covers scripted and scheduled runs. The [terms](https://openai.com/policies/terms-of-use/) forbid getting around rate limits, and don't mention starting windows.
 - **Claude:** the [consumer terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access unless Anthropic permits it. Claude Code has a [scripted mode](https://code.claude.com/docs/en/headless), but whether this use is permitted is not clearly stated. A company can suspend an account it believes broke its rules.
 
-This is not legal advice. If in doubt, leave Auto-OK off: everything else still works.
+This is not legal advice. If in doubt, turn Auto-OK off: everything else still works.
 
 It also holds back during quiet hours, when 5% or less of the weekly limit is left, and for 10 minutes after each attempt.
 

@@ -1,6 +1,6 @@
 # Build and install on Arch-based systems: cd packaging && makepkg -si
 pkgname=ai-resets
-pkgver=2.2
+pkgver=2.3
 pkgrel=1
 pkgdesc='Shows when your Claude, Antigravity and Codex usage limits reset'
 arch=('any')

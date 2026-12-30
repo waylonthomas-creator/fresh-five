@@ -115,17 +115,17 @@ class Sending(unittest.TestCase):
         self.assertEqual(L.next_check(state(error='x', failures=1), s, NOW, True, []), NOW + 60)
         self.assertEqual(L.next_check(state(error='x', failures=9), s, NOW, True, []), NOW + 900)
 
-    def test_forecast(self):
-        s = settings()
-        self.assertEqual(L.forecast('claude', state(), s, NOW, 12 * H, []),
-                         [(NOW, NOW + 2 * H), (NOW + 2 * H, NOW + 7 * H), (NOW + 7 * H, NOW + 12 * H)])
-        quiet = L.forecast('claude', state(), settings(quiet=True), NOW, 12 * H, [])
-        self.assertEqual(quiet[1][0], dt.datetime(2026, 12, 30, 6).timestamp())
-        self.assertEqual(len(L.forecast('claude', state(), settings(auto={}), NOW, 12 * H, [])), 1)
-        self.assertEqual(len(L.forecast('claude', state(week=2), s, NOW, 12 * H, [])), 1)
-
 
 class Wording(unittest.TestCase):
+    def test_week_resets(self):
+        when = dt.datetime(2027, 1, 3, 5).timestamp()
+        data = {'week': {'left': 54, 'reset': when}}
+        self.assertEqual(L.week_resets(data, settings(), NOW), 'Resets Sun, Jan 3 at 5:00 AM')
+        self.assertEqual(L.week_resets(data, settings(clock24=True), NOW), 'Resets Sun, Jan 3 at 05:00')
+        self.assertEqual(L.week_resets(data, settings(), when + 1), '')
+        self.assertEqual(L.week_resets({'week': None}, settings(), NOW), '')
+        self.assertEqual(L.week_resets({}, settings(), NOW), '')
+
     def test_countdown(self):
         for s, want in ((4042, ('1h 07m', '22s')), (3600, ('1h 00m', '00s')), (59, ('59s', '')),
                         (100, ('1m', '40s')), (90000, ('1d 1h', '')), (-5, ('0s', ''))):

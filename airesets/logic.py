@@ -9,7 +9,7 @@ COOLDOWN = 600     # seconds between two "Ok"s to one tool
 FRESH = 180        # an "Ok" is only sent on the strength of a reading this recent
 
 DEFAULTS = {
-    'auto': {'claude': False, 'antigravity': False, 'codex': False},  # off until the user turns it on
+    'auto': {'claude': True, 'antigravity': True, 'codex': True},
     'show': {'claude': True, 'antigravity': True, 'codex': True},
     'models': {'claude': '', 'antigravity': '', 'codex': ''},  # which model gets the "Ok"; '' picks the smallest
     'welcomed': False,  # nothing is sent on its own until the welcome screen has been finished
@@ -121,29 +121,6 @@ def next_check(data, settings, now, visible, others):
     return due
 
 
-def forecast(key, data, settings, now, horizon, others):
-    """Expected windows as [(start, end)], the current one first."""
-    if not data.get('five'):
-        return []
-    spans = []
-    start = now
-    if running(data, now):
-        spans.append((now, data['five']['reset']))
-        start = data['five']['reset']
-    automatic = settings['auto'].get(key) or others
-    week = data.get('week')
-    if week and week['reset'] and week_left(data, now) <= FLOOR:
-        start = max(start, week['reset'])
-    while automatic and start < now + horizon:
-        if not others:
-            start = quiet_until(settings, start) or start
-            if start >= now + horizon:
-                break
-        spans.append((start, start + SPAN))
-        start += SPAN
-    return spans
-
-
 # ---------- wording ----------
 
 def clock(stamp, settings, now=None):
@@ -152,6 +129,14 @@ def clock(stamp, settings, now=None):
     if now is not None and stamp - now > 20 * 3600:
         text = t.strftime('%a ') + text
     return text
+
+
+def week_resets(data, settings, now):
+    """'Resets Sun, Jan 3 at 5:00 AM', or nothing when the date is unknown or past."""
+    week = data.get('week')
+    if not week or not week['reset'] or week['reset'] <= now:
+        return ''
+    return f"Resets {dt.datetime.fromtimestamp(week['reset']):%a, %b %-d} at {clock(week['reset'], settings)}"
 
 
 def countdown(seconds):
