@@ -1,0 +1,21 @@
+[Unit]
+Description=AI Resets
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=local.ai_resets
+ExecStart=%h/.local/bin/ai-resets --background
+# Restart after a crash or a freeze, but not after Quit. Wait longer each time it keeps failing.
+Restart=on-failure
+RestartSec=3
+RestartSteps=6
+RestartMaxDelaySec=300
+WatchdogSec=60
+WatchdogSignal=SIGKILL
+NotifyAccess=main
+TimeoutStopSec=10
+
+[Install]
+WantedBy=graphical-session.target

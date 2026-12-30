@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AI Resets
+Comment=When your Claude, Antigravity and Codex limits reset
+Exec=ai-resets
+Icon=local.ai_resets
+Categories=Utility;
+Keywords=claude;codex;antigravity;limits;usage;quota;
+StartupNotify=true
