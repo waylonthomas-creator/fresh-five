@@ -4,8 +4,8 @@ from gi.repository import Adw, Gdk, Gtk
 from . import logic
 
 POINTS = (
+    (('media-playback-start-symbolic',), 'Wait less for your next reset', 'A tiny “Ok” starts the next 5 hours as soon as a window ends.'),
     (('alarm-symbolic', 'preferences-system-time-symbolic'), 'See every reset', 'Your 5-hour and weekly limits in one place, with the best tool to use now.'),
-    (('media-playback-start-symbolic',), 'Start windows on time', 'When a limit resets, a tiny “Ok” starts the next 5 hours right away.'),
     (('notifications-symbolic', 'preferences-desktop-notification-symbolic', 'notification-symbolic', 'mail-unread-symbolic'), 'Know before you run out', 'A notification when a limit runs low, and when it is back.'),
 )
 
@@ -45,8 +45,9 @@ class Welcome(Adw.Bin):
     def intro(self):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=12,
                           margin_start=28, margin_end=28)
-        content.append(Gtk.Image(icon_name='local.ai_resets', pixel_size=112))
-        content.append(text('Welcome to AI Resets', 'title-1', justify=Gtk.Justification.CENTER, margin_top=8, margin_bottom=20))
+        content.append(Gtk.Image(icon_name='io.github.waylonthomas_creator.FreshFive', pixel_size=112))
+        content.append(text('Welcome to Fresh Five', 'title-1', justify=Gtk.Justification.CENTER, margin_top=8))
+        content.append(text('Get more use out of your plan', 'soft', justify=Gtk.Justification.CENTER, margin_bottom=20))
         for icons, title, words in POINTS:
             row = Gtk.Box(spacing=18, margin_bottom=14)
             row.append(Gtk.Image(icon_name=icon_name(icons), pixel_size=28, css_classes=['accent'], valign=Gtk.Align.CENTER))

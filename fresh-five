@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""AI Resets: when your Claude, Antigravity and Codex limits reset, and what to use until then.
+"""Fresh Five: when your Claude, Antigravity and Codex limits reset, and what to use until then.
 
-  ai-resets               open the window
-  ai-resets --background  start in the tray
-  ai-resets --text        print a summary
-  ai-resets --json        print the readings as JSON
-  ai-resets --version     print the version
+  fresh-five               open the window
+  fresh-five --background  start in the tray
+  fresh-five --text        print a summary
+  fresh-five --json        print the readings as JSON
+  fresh-five --version     print the version
 """
 import concurrent.futures, json, os, pathlib, subprocess, sys, time
 
@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 
 
 def read(tool):
-    from airesets.tools import ToolError
+    from freshfive.tools import ToolError
     try:
         return {**tool.read(), 'at': time.time(), 'error': None}
     except ToolError as exc:
@@ -24,7 +24,7 @@ def read(tool):
 def start_service():
     """Run the app under systemd, which restarts it after a crash. Returns once it is ready."""
     try:
-        subprocess.run(['systemctl', '--user', 'start', 'ai-resets.service'], timeout=20,
+        subprocess.run(['systemctl', '--user', 'start', 'fresh-five.service'], timeout=20,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         pass
@@ -35,20 +35,20 @@ def main():
         print(__doc__.strip())
         return 0
     if '--version' in sys.argv:
-        from airesets import VERSION
-        print('AI Resets', VERSION)
+        from freshfive import VERSION
+        print('Fresh Five', VERSION)
         return 0
     if '--text' not in sys.argv and '--json' not in sys.argv:
         if '--background' not in sys.argv:
             start_service()
-        from airesets.app import App
+        from freshfive.app import App
         return App().run(sys.argv)  # opens the window of the running app, or becomes the app itself
-    from airesets import engine, logic
-    from airesets.tools import TOOLS
+    from freshfive import engine, logic
+    from freshfive.tools import TOOLS
     settings = engine.load_settings()
     tools = [t for t in TOOLS if t.installed() and settings['show'][t.key]]
     if not tools:
-        print('{}' if '--json' in sys.argv else 'No AI tools found. AI Resets works with Claude Code, Antigravity and Codex.')
+        print('{}' if '--json' in sys.argv else 'No AI tools found. Fresh Five works with Claude Code, Antigravity and Codex.')
         return 1
     with concurrent.futures.ThreadPoolExecutor() as pool:
         states = dict(zip((t.key for t in tools), pool.map(read, tools)))

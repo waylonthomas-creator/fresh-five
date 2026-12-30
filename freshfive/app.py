@@ -18,10 +18,10 @@ from .tools import SPAN, TIMERS, TOOLS
 from .tray import Tray, rgb
 from .welcome import Welcome
 
-APP_ID = 'local.ai_resets'
-WEBSITE = 'https://github.com/waylonthomas-creator/ai-resets'
+APP_ID = 'io.github.waylonthomas_creator.FreshFive'
+WEBSITE = 'https://github.com/waylonthomas-creator/fresh-five'
 NOT_LOGGED_IN = 'is not logged in'
-SERVICE = 'ai-resets.service'  # starts the app at login, and again if it crashes or freezes
+SERVICE = 'fresh-five.service'  # starts the app at login, and again if it crashes or freezes
 AMBER, RED = '#e5a50a', '#e0443e'
 
 CSS = '''
@@ -221,7 +221,7 @@ class Card(Gtk.Box):
             token = self.get_display().get_app_launch_context().get_startup_notify_id(app, [])
             if token:
                 env['XDG_ACTIVATION_TOKEN'] = token
-            try:  # in a scope of its own, so it stays open when AI Resets quits or restarts
+            try:  # in a scope of its own, so it stays open when Fresh Five quits or restarts
                 subprocess.Popen(['systemd-run', '--user', '--scope', '--collect', '--quiet', '--slice=app.slice',
                                   'gtk-launch', app.get_id()], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return
@@ -375,7 +375,7 @@ class Preferences(Adw.PreferencesDialog):
         def change(name, value):
             engine.change(**{name: {**s[name], key: value}})
             summary()
-        show = Adw.SwitchRow(title='Show in AI Resets', active=s['show'][key])
+        show = Adw.SwitchRow(title='Show in Fresh Five', active=s['show'][key])
         auto = Adw.SwitchRow(title='Auto-OK', active=s['auto'][key])
         show.connect('notify::active', lambda r, _: change('show', r.get_active()))
         auto.connect('notify::active', lambda r, _: change('auto', r.get_active()))
@@ -503,7 +503,7 @@ class Activity(Adw.Dialog):
 
 def about(window):
     engine = window.engine
-    facts = [f'AI Resets {VERSION}', f'Python {platform.python_version()}',
+    facts = [f'Fresh Five {VERSION}', f'Python {platform.python_version()}',
              f'GTK {Gtk.get_major_version()}.{Gtk.get_minor_version()}.{Gtk.get_micro_version()}',
              f'libadwaita {Adw.get_major_version()}.{Adw.get_minor_version()}.{Adw.get_micro_version()}',
              f"Desktop {os.environ.get('XDG_CURRENT_DESKTOP', 'unknown')}, {os.environ.get('XDG_SESSION_TYPE', 'unknown')}", '']
@@ -511,14 +511,14 @@ def about(window):
         state = engine.states[tool.key]
         facts.append(f'{tool.name}: ' + ('not found' if tool not in engine.installed else state.get('error') or
                                          ('working' if state.get('five') else 'not read yet')))
-    dialog = Adw.AboutDialog(application_name='AI Resets', application_icon=APP_ID, version=VERSION,
-                             comments='Shows when your Claude, Antigravity and Codex limits reset, which one to use now, '
-                             'and starts the next 5-hour window for you.\n\nAn independent app, not made or endorsed by '
+    dialog = Adw.AboutDialog(application_name='Fresh Five', application_icon=APP_ID, version=VERSION,
+                             comments='Get more use out of your plan, and wait less for your next 5-hour reset.\n\n'
+                             'Your weekly limit stays the same.\n\nAn independent app, not made or endorsed by '
                              'Anthropic, Google or OpenAI. Their names belong to them.',
-                             debug_info='\n'.join(facts), debug_info_filename='ai-resets.txt', license_type=Gtk.License.MIT_X11,
+                             debug_info='\n'.join(facts), debug_info_filename='fresh-five.txt', license_type=Gtk.License.MIT_X11,
                              website=WEBSITE, issue_url=WEBSITE + '/issues')
     dialog.set_release_notes_version(VERSION)
-    dialog.set_release_notes('<ul><li>Weekly reset day and time on every card</li><li>Shows only the tools you have, and lets you hide any of them</li>'
+    dialog.set_release_notes('<ul><li>New name: Fresh Five</li><li>Weekly reset day and time on every card</li><li>Shows only the tools you have, and lets you hide any of them</li>'
                              '<li>Choose which model gets the Ok</li><li>Welcome screen for new users</li>'
                              '<li>Fixed Antigravity sometimes missing its Ok</li></ul>')
     return dialog
@@ -526,14 +526,14 @@ def about(window):
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title='AI Resets', icon_name=APP_ID)
+        super().__init__(application=app, title='Fresh Five', icon_name=APP_ID)
         self.app, self.engine = app, app.engine
-        header = Adw.HeaderBar(title_widget=Adw.WindowTitle(title='AI Resets'))
+        header = Adw.HeaderBar(title_widget=Adw.WindowTitle(title='Fresh Five'))
         self.reload = Gtk.Button(icon_name='view-refresh-symbolic', action_name='app.refresh', tooltip_text='Refresh (Ctrl+R)')
         header.pack_start(self.reload)
         menu = Gio.Menu()
         for section in ([('Compact view', 'app.compact')], [('Activity', 'app.activity'), ('Settings', 'app.settings')],
-                        [('About AI Resets', 'app.about'), ('Quit', 'app.quit')]):
+                        [('About Fresh Five', 'app.about'), ('Quit', 'app.quit')]):
             part = Gio.Menu()
             for text, action in section:
                 part.append(text, action)
@@ -662,7 +662,7 @@ class App(Adw.Application):
         self.add_action(compact)
         self.set_accels_for_action('app.compact', ['<Ctrl>m'])
         try:
-            self.tray = Tray(self.toggle, [('Open AI Resets', self.present), ('Refresh', self.engine.refresh),
+            self.tray = Tray(self.toggle, [('Open Fresh Five', self.present), ('Refresh', self.engine.refresh),
                                            ('Settings', lambda: self.dialog(Preferences)), None, ('Quit', self.quit)])
         except GLib.Error as exc:
             print('No tray icon:', exc.message)
@@ -701,7 +701,7 @@ class App(Adw.Application):
                 if secs:  # whole minutes, so the tooltip is not rebuilt every second
                     big = logic.short(state['five']['reset'] - now)
                 lines.append(f'{tool.name}: {big}' + (f', {left}% left' if left is not None else ''))
-            heading = logic.advice(e.tools, e.states, e.settings, now)[0] if e.tools else 'AI Resets'
+            heading = logic.advice(e.tools, e.states, e.settings, now)[0] if e.tools else 'Fresh Five'
             self.tray.update(rings or [('#8a8a8a', 0)] * 3, heading, '<br/>'.join(lines) or 'No tools to show')
 
     def set_compact(self, action, value):
@@ -739,4 +739,4 @@ class App(Adw.Application):
         if not self.engine.settings['explained']:
             self.engine.change(explained=True)
             where = 'in the tray' if self.tray and self.tray.present else 'in the background'
-            self.notify_user('background', f'AI Resets is still running {where}', 'To stop it, choose Quit from its menu.')
+            self.notify_user('background', f'Fresh Five is still running {where}', 'To stop it, choose Quit from its menu.')

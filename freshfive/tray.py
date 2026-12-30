@@ -66,7 +66,7 @@ class Tray:
     def __init__(self, on_activate, menu):
         """menu: [(label, callback)], with None for a separator."""
         self.on_activate, self.menu = on_activate, menu
-        self.rings, self.tip, self.token, self.present = [], ('AI Resets', ''), None, False
+        self.rings, self.tip, self.token, self.present = [], ('Fresh Five', ''), None, False
         self.name = f'org.kde.StatusNotifierItem-{os.getpid()}-1'
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         for path, xml in (('/StatusNotifierItem', ITEM), ('/MenuBar', MENU)):
@@ -106,7 +106,7 @@ class Tray:
     def get(self, _bus, _sender, _path, _iface, name):
         icons = lambda: [pixmap(s, self.rings) for s in (22, 32, 44, 64)]
         values = {
-            'Category': ('s', 'ApplicationStatus'), 'Id': ('s', 'ai-resets'), 'Title': ('s', 'AI Resets'),
+            'Category': ('s', 'ApplicationStatus'), 'Id': ('s', 'fresh-five'), 'Title': ('s', 'Fresh Five'),
             'IconName': ('s', ''), 'ItemIsMenu': ('b', False), 'Menu': ('o', '/MenuBar'),
             'Version': ('u', 3), 'TextDirection': ('s', 'ltr'), 'IconThemePath': ('as', []),
         }

@@ -8,8 +8,8 @@ import json, os, pathlib, re, shutil, subprocess, threading, time
 from zoneinfo import ZoneInfo
 
 HOME = pathlib.Path.home()
-STATE_DIR = pathlib.Path(os.environ.get('XDG_STATE_HOME') or HOME / '.local/state') / 'ai-resets'
-CONFIG_DIR = pathlib.Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'ai-resets'
+STATE_DIR = pathlib.Path(os.environ.get('XDG_STATE_HOME') or HOME / '.local/state') / 'fresh-five'
+CONFIG_DIR = pathlib.Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'fresh-five'
 WORK = STATE_DIR / 'empty'  # the tools run here, so they pick up no project files
 SPAN = 5 * 3600
 
@@ -228,7 +228,7 @@ def ask_codex(method):
                         raise ToolError('is not logged in')
                     return reply['result']
             raise ToolError('gave no usable reply')
-        call(1, 'initialize', {'clientInfo': {'name': 'ai_resets', 'version': '2'}})
+        call(1, 'initialize', {'clientInfo': {'name': 'fresh_five', 'version': '2'}})
         return call(2, method, {})
     except (OSError, ValueError):
         raise ToolError('gave no usable reply') from None

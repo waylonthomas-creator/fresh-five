@@ -4,7 +4,7 @@ import warnings; warnings.simplefilter("ignore")
 os.environ.update(XDG_STATE_HOME=HOME + '/s', XDG_CONFIG_HOME=HOME + '/c')
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from gi.repository import GLib
-from airesets import engine as E, tools as T
+from freshfive import engine as E, tools as T
 T.STATE_DIR, T.CONFIG_DIR = pathlib.Path(HOME, 's'), pathlib.Path(HOME, 'c')
 E.SETTINGS, E.STATE = pathlib.Path(HOME, 'c/settings.json'), pathlib.Path(HOME, 's/state.json')
 E.time.sleep = lambda s: None  # skip the pause between sending and reading

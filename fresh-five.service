@@ -1,12 +1,12 @@
 [Unit]
-Description=AI Resets
+Description=Fresh Five
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
 Type=dbus
-BusName=local.ai_resets
-ExecStart=%h/.local/bin/ai-resets --background
+BusName=io.github.waylonthomas_creator.FreshFive
+ExecStart=%h/.local/bin/fresh-five --background
 # Restart after a crash or a freeze, but not after Quit. Wait longer each time it keeps failing.
 Restart=on-failure
 RestartSec=3
