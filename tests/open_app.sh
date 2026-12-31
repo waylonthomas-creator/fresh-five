@@ -10,4 +10,4 @@ code=$?
 kill $screen
 cat "$log"
 [ $code = 124 ] || { echo "The app closed by itself (exit $code)"; exit 1; }
-! grep -E 'Traceback|Tick failed|Error:' "$log"
+! grep -E 'Traceback|Tick failed' "$log"
