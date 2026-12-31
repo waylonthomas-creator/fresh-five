@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm base-devel git github-cli python-gobject python-cairo gtk4 libadwaita
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build the package from this tag
+        run: |
+          test "v$(. packaging/PKGBUILD; echo "$pkgver")" = "$GITHUB_REF_NAME"
+          useradd -m builder
+          cp -r . /home/builder/source
+          mkdir /home/builder/package
+          cp packaging/PKGBUILD /home/builder/package
+          chown -R builder /home/builder
+          su builder -c '
+            git config --global url.file:///home/builder/source.insteadOf https://github.com/waylonthomas-creator/fresh-five.git
+            cd ~/package && PACKAGER="Fresh Five <noreply@github.com>" makepkg'
+          cd /home/builder/package && sha256sum *.pkg.tar.zst | tee /home/builder/SHA256SUMS
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" /home/builder/package/*.pkg.tar.zst /home/builder/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "Fresh Five ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
