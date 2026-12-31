@@ -1,0 +1,25 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: archlinux:latest
+            setup: pacman -Syu --noconfirm python-gobject python-cairo gtk4 libadwaita dbus xorg-server-xvfb desktop-file-utils ttf-dejavu
+          - image: fedora:latest
+            setup: dnf install -y python3-gobject python3-cairo gtk4 libadwaita dbus-daemon xorg-x11-server-Xvfb desktop-file-utils
+    container: ${{ matrix.image }}
+    name: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_logic.py
+      - run: python3 tests/test_engine.py
+      - run: desktop-file-validate *.desktop && sh -n install.sh
+      - name: Open the app on a virtual screen
+        run: sh tests/open_app.sh
