@@ -5,7 +5,7 @@ After=graphical-session.target
 
 [Service]
 Type=dbus
-BusName=io.github.waylonthomas_creator.FreshFive
+BusName=io.github.waysai.FreshFive
 ExecStart=%h/.local/bin/fresh-five --background
 # Restart after a crash or a freeze, but not after Quit. Wait longer each time it keeps failing.
 Restart=on-failure

@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/waylonthomas-creator/fresh-five/releases/latest"><img src="https://img.shields.io/github/v/release/waylonthomas-creator/fresh-five?color=0062ff&label=download" alt="Latest release"></a>
-  <a href="https://github.com/waylonthomas-creator/fresh-five/actions/workflows/tests.yml"><img src="https://github.com/waylonthomas-creator/fresh-five/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/waysai/fresh-five/releases/latest"><img src="https://img.shields.io/github/v/release/waysai/fresh-five?color=0062ff&label=download" alt="Latest release"></a>
+  <a href="https://github.com/waysai/fresh-five/actions/workflows/tests.yml"><img src="https://github.com/waysai/fresh-five/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/GTK_4-libadwaita-f26e00" alt="Built with GTK 4 and libadwaita">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-eb2846" alt="MIT licence"></a>
 </p>
@@ -13,7 +13,7 @@
   <a href="#install"><b>Install</b></a> ·
   <a href="#what-you-get"><b>Features</b></a> ·
   <a href="#about-auto-ok"><b>About Auto-OK</b></a> ·
-  <a href="https://github.com/waylonthomas-creator/fresh-five/issues"><b>Report a problem</b></a>
+  <a href="https://github.com/waysai/fresh-five/issues"><b>Report a problem</b></a>
 </p>
 
 Your 5-hour window doesn't start until you send a message. Step away after one ends, and your next reset moves further away too. **Fresh Five keeps the window rolling:** when one ends, it sends a tiny "Ok" so the next is already counting down when you sit back down.
@@ -49,7 +49,7 @@ It doesn't raise any limit, and your weekly limit stays the same. It helps you f
 
 You need Linux with systemd, GTK 4 and libadwaita 1.6 or newer, and at least one of the tools above, installed and logged in.
 
-**Arch and CachyOS:** download the package from the [latest release](https://github.com/waylonthomas-creator/fresh-five/releases/latest), then:
+**Arch and CachyOS:** download the package from the [latest release](https://github.com/waysai/fresh-five/releases/latest), then:
 
 ```bash
 sudo pacman -U fresh-five-*.pkg.tar.zst
@@ -58,7 +58,7 @@ sudo pacman -U fresh-five-*.pkg.tar.zst
 **Any distribution**, for your user only:
 
 ```bash
-git clone https://github.com/waylonthomas-creator/fresh-five.git
+git clone https://github.com/waysai/fresh-five.git
 cd fresh-five
 ./install.sh
 ```

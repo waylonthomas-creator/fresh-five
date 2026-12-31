@@ -45,7 +45,7 @@ class Welcome(Adw.Bin):
     def intro(self):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=12,
                           margin_start=28, margin_end=28)
-        content.append(Gtk.Image(icon_name='io.github.waylonthomas_creator.FreshFive', pixel_size=112))
+        content.append(Gtk.Image(icon_name='io.github.waysai.FreshFive', pixel_size=112))
         content.append(text('Welcome to Fresh Five', 'title-1', justify=Gtk.Justification.CENTER, margin_top=8))
         content.append(text('Get more use out of your plan', 'soft', justify=Gtk.Justification.CENTER, margin_bottom=20))
         for icons, title, words in POINTS:

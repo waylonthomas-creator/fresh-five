@@ -1,10 +1,10 @@
 # Build and install on Arch-based systems: cd packaging && makepkg -si
 pkgname=fresh-five
-pkgver=3.0
+pkgver=3.0.1
 pkgrel=1
 pkgdesc='Get more use out of your Claude, Antigravity and Codex plans by keeping the 5-hour window rolling'
 arch=('any')
-url='https://github.com/waylonthomas-creator/fresh-five'
+url='https://github.com/waysai/fresh-five'
 license=('MIT')
 depends=('gtk4' 'libadwaita>=1:1.6' 'python' 'python-cairo' 'python-gobject' 'systemd')
 makedepends=('git')
@@ -26,10 +26,10 @@ package() {
   ln -s /usr/lib/fresh-five/fresh-five "$pkgdir/usr/bin/fresh-five"
   install -Dm644 fresh-five.service "$pkgdir/usr/lib/systemd/user/fresh-five.service"
   sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/fresh-five --background|' "$pkgdir/usr/lib/systemd/user/fresh-five.service"
-  install -Dm644 io.github.waylonthomas_creator.FreshFive.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 io.github.waysai.FreshFive.desktop -t "$pkgdir/usr/share/applications"
   local size
   for size in icons/*; do
-    install -Dm644 "$size/io.github.waylonthomas_creator.FreshFive.png" -t "$pkgdir/usr/share/icons/hicolor/${size#icons/}/apps"
+    install -Dm644 "$size/io.github.waysai.FreshFive.png" -t "$pkgdir/usr/share/icons/hicolor/${size#icons/}/apps"
   done
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
 }

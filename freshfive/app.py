@@ -18,8 +18,8 @@ from .tools import SPAN, TIMERS, TOOLS
 from .tray import Tray, rgb
 from .welcome import Welcome
 
-APP_ID = 'io.github.waylonthomas_creator.FreshFive'
-WEBSITE = 'https://github.com/waylonthomas-creator/fresh-five'
+APP_ID = 'io.github.waysai.FreshFive'
+WEBSITE = 'https://github.com/waysai/fresh-five'
 NOT_LOGGED_IN = 'is not logged in'
 SERVICE = 'fresh-five.service'  # starts the app at login, and again if it crashes or freezes
 AMBER, RED = '#e5a50a', '#e0443e'

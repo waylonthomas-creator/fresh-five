@@ -23,7 +23,7 @@ jobs:
           chown -R builder /home/builder
           su builder -c '
             export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.file:///home/builder/source.insteadOf
-            export GIT_CONFIG_VALUE_0=https://github.com/waylonthomas-creator/fresh-five.git
+            export GIT_CONFIG_VALUE_0=https://github.com/waysai/fresh-five.git
             cd ~/package && PACKAGER="Fresh Five <noreply@github.com>" makepkg'
           cd /home/builder/package && sha256sum *.pkg.tar.zst | tee /home/builder/SHA256SUMS
       - name: Publish the release

@@ -2,7 +2,8 @@
 # Installs Fresh Five for the current user. Run again to update; pass --uninstall to remove it.
 set -eu
 cd "$(dirname "$0")"
-id=io.github.waylonthomas_creator.FreshFive
+id=io.github.waysai.FreshFive
+old_id=io.github.waylonthomas_creator.FreshFive  # the name used by 3.0
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 app="$data/fresh-five"
@@ -14,6 +15,7 @@ if [ "${1:-}" = --uninstall ]; then
     systemctl --user daemon-reload
     rm -rf "$app"
     rm -f "$bin" "$data/applications/$id.desktop" "$data/icons/hicolor/"*"/apps/$id."*
+    rm -f "$data/applications/$old_id.desktop" "$data/icons/hicolor/"*"/apps/$old_id."*
     echo "Fresh Five is removed. Settings and history are still in $config/fresh-five and ${XDG_STATE_HOME:-$HOME/.local/state}/fresh-five."
     exit 0
 fi
@@ -38,12 +40,14 @@ rm -f "$data/icons/hicolor/scalable/apps/$id.svg"  # an earlier icon
 for size in icons/*; do
     install -Dm644 "$size/$id.png" "$data/icons/hicolor/${size#icons/}/apps/$id.png"
 done
+rm -f "$data/applications/$old_id.desktop" "$data/icons/hicolor/"*"/apps/$old_id."*
 sed "s|^Exec=.*|Exec=\"$bin\"|" "$id.desktop" > "$data/applications/$id.desktop"
 install -m 644 fresh-five.service "$config/systemd/user/"
 systemctl --user daemon-reload
 if [ $first = yes ]; then  # on by default, and never turned back on by an update
     systemctl --user -q enable fresh-five.service
 fi
+gapplication action "$old_id" quit 2>/dev/null || true
 gapplication action "$id" quit 2>/dev/null || true  # let a running copy finish, then start the new one
 sleep 1
 systemctl --user restart fresh-five.service
